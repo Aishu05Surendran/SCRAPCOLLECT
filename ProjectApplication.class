@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaderboard</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<script src="../js/leaderboard.js" defer></script>
+</head>
+<body onload="loadLeaderboard()">
+<header>
+    <div class="container header-content">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-recycle"></i></div>
+            <div class="logo-text">Eco Bin</div>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="history.html">History</a></li>
+                <li><a href="rewards.html">Rewards</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    <h2>Leaderboard</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Name</th>
+                <th>Eco Points</th>
+            </tr>
+        </thead>
+        <tbody id="leaderboardBody">
+            <!-- Loaded dynamically -->
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

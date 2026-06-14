@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco Bin - My Collection History</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+body {
+    text-align: center;
+}
+table {
+    margin: 0 auto;
+    border-collapse: collapse;
+    width: 85%;
+}
+th, td {
+    text-align: center;
+    padding: 12px;
+    border: 1px solid #ddd;
+}
+th {
+    background-color: #1B5E20;
+    color: white;
+}
+tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+h2 {
+    margin-bottom: 20px;
+    color: #1B5E20;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="container header-content">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-recycle"></i></div>
+            <div class="logo-text">Eco Bin</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="/customer/dashboard">Dashboard</a></li>
+                <li><a href="/customer/request-status">My Requests</a></li>
+                <li><a href="/customer/history" class="active">History</a></li>
+                <li><a href="/customer-login">Logout</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+<section class="dashboard-section">
+    <div class="dashboard-container">
+        <h2>My Completed Collection History</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Scrap ID</th>
+                    <th>Collector</th>
+                    <th>Type</th>
+                    <th>Weight (kg)</th>
+                    <th>Price</th>
+                    <th>City</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+        </table>
+    </div>
+</section>
+</main>
+
+<footer>
+<div class="container">
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>Eco Bin</h3>
+            <p>Transforming waste management through technology.</p>
+        </div>
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <a href="/customer/dashboard">Dashboard</a>
+            <a href="/customer/request-status">My Requests</a>
+            <a href="/customer/history">History</a>
+        </div>
+    </div>
+</div>
+</footer>
+
+<script>
+async function loadCustomerHistory() {
+    const customerId = localStorage.getItem("customerId");
+    if (!customerId) {
+        alert("Customer not logged in.");
+        return;
+    }
+
+    try {
+        const res = await fetch("http://localhost:8080/api/scrap/all");
+        const scraps = await res.json();
+        const tbody = document.getElementById("historyTable");
+        tbody.innerHTML = "";
+
+        const completedScraps = scraps.filter(
+            scrap => scrap.status === "COMPLETED" && scrap.customerId == customerId
+        );
+
+        if (completedScraps.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7">No completed collections yet.</td></tr>`;
+            return;
+        }
+
+        completedScraps.forEach(scrap => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${scrap.id}</td>
+                    <td>${scrap.collectorName || "N/A"}</td>
+                    <td>${scrap.materialType}</td>
+                    <td>${scrap.weight}</td>
+                    <td>${scrap.price}</td>
+                    <td>${scrap.city}</td>
+                    <td>${scrap.status}</td>
+                </tr>
+            `;
+        });
+    } catch (error) {
+        console.error("Error loading customer history:", error);
+    }
+}
+
+loadCustomerHistory();
+</script>
+</body>
+</html>

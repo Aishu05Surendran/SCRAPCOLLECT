@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco Bin - Customer Login</title>
+
+<!-- ✅ Global styles -->
+<link rel="stylesheet" th:href="@{/css/styles.css}">
+<link rel="stylesheet" th:href="@{/css/dashboard.css}">
+
+<!-- ✅ FontAwesome (for icons) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* Additional styling for login page only */
+body {
+    background-color: #FFF9E3;
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+.home-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+}
+
+.home-button button {
+    background-color: #1B5E20;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.home-button button:hover {
+    background-color: #145214;
+}
+
+.login-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+}
+
+.login-container {
+    background-color: #ffffff;
+    padding: 35px 40px;
+    border-radius: 10px;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+    width: 320px;
+    text-align: center;
+}
+
+.section-title {
+    text-align: center;
+    color: #1B5E20;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.form-group {
+    text-align: left;
+}
+
+.form-group label {
+    font-weight: bold;
+    color: #1B5E20;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.btn-login {
+    width: 100%;
+    padding: 10px;
+    background-color: #1B5E20;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.btn-login:hover {
+    background-color: #145214;
+}
+
+.error-message {
+    color: red;
+    font-size: 14px;
+    margin-top: 10px;
+    display: none;
+}
+
+.register-link {
+    margin-top: 15px;
+}
+
+.register-link a {
+    color: #1B5E20;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<!-- ✅ Header -->
+<header>
+    <div class="container header-content">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-recycle"></i></div>
+            <div class="logo-text">Eco Bin</div>
+        </div>
+    </div>
+</header>
+
+<!-- ✅ Home button -->
+<div class="home-button">
+    <a th:href="@{/}">
+        <button type="button">🏠 Home</button>
+    </a>
+</div>
+
+<!-- ✅ Login section -->
+<section class="login-section">
+    <div class="container">
+        <h2 class="section-title">Customer Login</h2>
+        <div class="login-container">
+            <div id="error" class="error-message"></div>
+            <form id="customerLoginForm" autocomplete="on">
+                <div class="form-group">
+                    <label for="customerEmail">Email</label>
+                    <input type="email" id="customerEmail" name="email" autocomplete="username" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerPassword">Password</label>
+                    <input type="password" id="customerPassword" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn btn-login">Login</button>
+            </form>
+            <div class="register-link">
+                <p>Don't have an account? 
+                    <a th:href="@{/customer/register}">Register here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ✅ Global login logic -->
+<script th:src="@{/js/login.js}" defer></script>
+
+<!-- ✅ Inline handler for clearing errors -->
+<script>
+document.getElementById("customerLoginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errorBox = document.getElementById("error");
+    errorBox.style.display = "none";
+    errorBox.textContent = "";
+    // Main login.js handles fetch/redirect logic
+});
+</script>
+
+</body>
+</html>

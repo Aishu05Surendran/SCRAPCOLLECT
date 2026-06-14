@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco Bin - Pending Collections</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/pending.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+body {
+    text-align: center;
+}
+table {
+    margin: 0 auto;
+    border-collapse: collapse;
+    width: 85%;
+}
+th, td {
+    text-align: center;
+    padding: 12px;
+    border: 1px solid #ddd;
+}
+th {
+    background-color: #1B5E20;
+    color: white;
+}
+tr:nth-child(even) {
+    background-color: #f2f2f2;
+}
+.dashboard-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    padding: 40px 0;
+}
+.dashboard-container {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    width: 90%;
+    max-width: 1000px;
+}
+h2 {
+    margin-bottom: 20px;
+    color: #1B5E20;
+}
+button.btn {
+    background-color: #1B5E20;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+button.btn:hover {
+    background-color: #388E3C;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="container header-content">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-recycle"></i></div>
+            <div class="logo-text">Eco Bin</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="/collector/dashboard">Dashboard</a></li>
+                <li><a href="/collector/pending-list" class="active">Pending Collections</a></li>
+                <li><a href="/collector/history">Collection History</a></li>
+                <li><a href="/collector-login">Logout</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main>
+<section class="dashboard-section">
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h2>Pending Scrap Collections</h2>
+        </div>
+
+        <div class="login-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Scrap ID</th>
+                        <th>Customer</th>
+                        <th>Type</th>
+                        <th>Weight (kg)</th>
+                        <th>City</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="pendingTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</main>
+
+<footer>
+<div class="container">
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>Eco Bin</h3>
+            <p>Transforming waste management through technology.</p>
+        </div>
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <a href="/collector/dashboard">Dashboard</a>
+            <a href="/collector/pending-list">Pending Collections</a>
+            <a href="/collector/history">Collection History</a>
+        </div>
+    </div>
+</div>
+</footer>
+
+<script>
+const collectorId = localStorage.getItem("collectorId"); // stored after login
+
+async function loadPendingScraps() {
+    try {
+        const res = await fetch("http://localhost:8080/api/scrap/pending");
+        const scraps = await res.json();
+        const tbody = document.getElementById("pendingTable");
+        tbody.innerHTML = "";
+
+        scraps.forEach(scrap => {
+            if (scrap.status === "PENDING") {
+                // Show pending scraps to all collectors
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${scrap.id}</td>
+                        <td>${scrap.customerName}</td>
+                        <td>${scrap.materialType}</td>
+                        <td>${scrap.weight}</td>
+                        <td>${scrap.city}</td>
+                        <td>${scrap.status}</td>
+                        <td>
+                            <button class="btn" onclick="acceptScrap(${scrap.id})">Accept</button>
+                        </td>
+                    </tr>
+                `;
+            } 
+            else if (scrap.status === "ACCEPTED" && scrap.collectorId == collectorId) {
+                // Show accepted scraps for current collector with complete button
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${scrap.id}</td>
+                        <td>${scrap.customerName}</td>
+                        <td>${scrap.materialType}</td>
+                        <td>${scrap.weight}</td>
+                        <td>${scrap.city}</td>
+                        <td>${scrap.status}</td>
+                        <td><button class="btn" onclick="completeScrap(${scrap.id})">Mark as Complete</button></td>
+                    </tr>
+                `;
+            }
+        });
+    } catch (err) {
+        console.error("Error loading scraps:", err);
+    }
+}
+
+async function acceptScrap(scrapId) {
+    if (!collectorId) {
+        alert("Collector not logged in.");
+        return;
+    }
+    try {
+        const res = await fetch(`http://localhost:8080/api/scrap/accept/${scrapId}/collector/${collectorId}`, {
+            method: "POST"
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert("Scrap accepted successfully!");
+            loadPendingScraps();
+        } else {
+            alert(data.message || "Could not accept scrap.");
+        }
+    } catch (err) {
+        console.error("Error accepting scrap:", err);
+    }
+}
+
+async function completeScrap(scrapId) {
+    if (!collectorId) {
+        alert("Collector not logged in.");
+        return;
+    }
+
+    try {
+        const res = await fetch(`http://localhost:8080/api/scrap/complete/${scrapId}/collector/${collectorId}`, {
+            method: "POST"
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert("Scrap marked as completed!");
+            loadPendingScraps();
+        } else {
+            alert(data.message || "Could not complete scrap.");
+        }
+    } catch (err) {
+        console.error("Error completing scrap:", err);
+    }
+}
+
+
+loadPendingScraps();
+</script>
+</body>
+</html>

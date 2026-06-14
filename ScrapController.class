@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco Bin - Collector Dashboard</title>
+
+<!-- CSS -->
+<link rel="stylesheet" th:href="@{/css/styles.css}">
+<link rel="stylesheet" th:href="@{/css/dashboard.css}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- JS -->
+<script th:src="@{/js/collector.js}" defer></script>
+</head>
+
+<body>
+<header>
+    <div class="container header-content">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-recycle"></i></div>
+            <div class="logo-text">Eco Bin</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a th:href="@{/collector/dashboard}" class="active">Dashboard</a></li>
+                <li><a th:href="@{/collector/pending-list}">Pending Collections</a></li>
+                <li><a th:href="@{/collector/history}">Collection History</a></li>
+                <li><a th:href="@{/collector-login}">Logout</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<section class="hero" style="padding:60px 0;">
+    <div class="container hero-content">
+        <h1>Welcome, <span id="collectorName">Collector</span>!</h1>
+        <p>Manage your scrap collection tasks, track completed jobs, and monitor rewards.</p>
+    </div>
+</section>
+
+<section class="introduction">
+<div class="container">
+    <h2 class="section-title">Your Tasks</h2>
+    <div class="intro-content">
+        <ol>
+            <li>Go to <strong>"Pending Collections"</strong> to view scrap requests assigned to you.</li>
+            <li>Accept a request and complete the collection.</li>
+            <li>Update the status of each scrap to mark it as collected.</li>
+            <li>Track your completed collections in <strong>"Collection History"</strong>.</li>
+        </ol>
+    </div>
+    <div style="text-align:center; margin-top:40px;">
+        <a th:href="@{/collector/pending-list}" class="btn btn-large">📋 View Pending Collections</a>
+    </div>
+</div>
+</section>
+
+<section class="features">
+<div class="container">
+    <h2 class="section-title">Quick Actions</h2>
+    <div class="feature-grid">
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-list-check"></i></div>
+            <h3 class="feature-title">Pending Collections</h3>
+            <p>View scrap requests assigned to you and accept new tasks.</p>
+            <a th:href="@{/collector/pending-list}" class="btn">View Pending</a>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-history"></i></div>
+            <h3 class="feature-title">Collection History</h3>
+            <p>Check all your past scrap collections and completed tasks.</p>
+            <a th:href="@{/collector/history}" class="btn">View History</a>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-coins"></i></div>
+            <h3 class="feature-title">Rewards & Points</h3>
+            <p>Track your collection points and see your achievements.</p>
+            <a th:href="@{/collector/rewards}" class="btn">View Rewards</a>
+        </div>
+    </div>
+</div>
+</section>
+
+<footer>
+<div class="container">
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>Eco Bin</h3>
+            <p>Transforming waste management through technology.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <a th:href="@{/collector/dashboard}">Dashboard</a>
+            <a th:href="@{/collector/pending-list}">Pending Collections</a>
+            <a th:href="@{/collector/history}">Collection History</a>
+            <a th:href="@{/collector-login}">Logout</a>
+        </div>
+        <div class="footer-column">
+            <h3>Contact Us</h3>
+            <p><i class="fas fa-map-marker-alt"></i> 123 Green Street, Eco City</p>
+            <p><i class="fas fa-phone"></i> +1 (555) 123-4567</p>
+            <p><i class="fas fa-envelope"></i> info@ecobin.com</p>
+        </div>
+    </div>
+    <div class="copyright">
+        <p>&copy; 2025 Eco Bin - Smart Scrap, Green Future. All rights reserved.</p>
+    </div>
+</div>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof loadCollectorDashboard === "function") {
+        loadCollectorDashboard();
+    }
+});
+</script>
+
+</body>
+</html>

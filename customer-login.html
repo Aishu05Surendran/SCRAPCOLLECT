@@ -1,0 +1,187 @@
+// customer.js — handles scrap submission, dashboard data, rewards, and logout
+
+const BASE_URL = window.location.origin; // dynamically matches backend
+
+/* === Helper functions === */
+async function getJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  return res.json();
+}
+
+async function postJson(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  return res.json();
+}
+
+/* === Logout === */
+function logout() {
+  localStorage.removeItem("customerId");
+  window.location.href = "/customer-login";
+}
+
+/* === Submit Scrap === */
+const submitForm = document.getElementById("submitScrapForm");
+if (submitForm) {
+  submitForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const customerId = localStorage.getItem("customerId");
+    if (!customerId) return alert("You must be logged in as a customer.");
+
+    // Collect selected materials and weights
+    const scrapData = {};
+    const checkboxes = document.querySelectorAll('.scrap-item input[type="checkbox"]');
+    
+    checkboxes.forEach(box => {
+      if (box.checked) {
+        const weightInput = box.closest('.scrap-item').querySelector('.weight-input input');
+        const weight = parseFloat(weightInput.value) || 0;
+        if (weight > 0) {
+          scrapData[box.value] = weight;
+        }
+      }
+    });
+
+    if (Object.keys(scrapData).length === 0) {
+      return alert("Please select at least one material with weight.");
+    }
+
+    const address = document.getElementById("address").value.trim();
+    const city = document.getElementById("city").value.trim();
+    const pincode = document.getElementById("pincode").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+
+    if (!address || !city || !pincode || !phone) {
+      return alert("Please fill all pickup details.");
+    }
+
+    try {
+      const body = { customerId, scrapData, address, city, pincode, phone };
+      const data = await postJson(`${BASE_URL}/api/scrap/submit`, body);
+      console.log("Scrap submitted:", data);
+
+      const msg = document.getElementById("submitMessage");
+      if (data?.success) {
+        msg.style.color = "green";
+        msg.textContent = `✅ Scrap submitted successfully! You earned ${data.ecoPointsEarned || 0} Eco Points!`;
+        
+        // Redirect to success page after 2 seconds
+        setTimeout(() => {
+          window.location.href = "/customer/order-success";
+        }, 2000);
+      } else {
+        msg.style.color = "red";
+        msg.textContent = data.message || "Failed to submit scrap.";
+      }
+    } catch (err) {
+      console.error("Submit scrap error:", err);
+      alert("Error submitting scrap (see console).");
+    }
+  });
+}
+
+/* === Load Dashboard Data === */
+async function loadDashboardData() {
+  const customerId = localStorage.getItem("customerId");
+  if (!customerId) {
+    window.location.href = "/customer-login";
+    return;
+  }
+
+  try {
+    // 1️⃣ Load profile/points
+    const profile = await getJson(`${BASE_URL}/api/customers/${customerId}`);
+    
+    const nameEl = document.getElementById("dashboardName");
+    const pointsEl = document.getElementById("ecoPoints");
+    const currentPointsEl = document.getElementById("currentPoints");
+    
+    if (nameEl) nameEl.textContent = profile.name || "Customer";
+    if (pointsEl) pointsEl.textContent = profile.ecoPoints || 0;
+    if (currentPointsEl) currentPointsEl.textContent = profile.ecoPoints || 0;
+
+    // 2️⃣ Load scrap history
+    const historyContainer = document.getElementById("historyContainer");
+    if (historyContainer) {
+      const history = await getJson(`${BASE_URL}/api/scrap/customer/${customerId}`);
+      
+      if (Array.isArray(history) && history.length) {
+        historyContainer.innerHTML = history
+          .map(item => `
+            <div class="scrap-item" style="padding:10px; margin:10px 0; background:#f5f5f5; border-radius:8px;">
+              <strong>${item.materialType}</strong> — ${item.weight} kg — 
+              <em style="color: ${item.status === 'COMPLETED' ? 'green' : 'orange'};">${item.status || "Pending"}</em>
+              <br><small>₹${item.price || 0}</small>
+            </div>
+          `)
+          .join("");
+      } else {
+        historyContainer.innerHTML = "<p>No scrap history found.</p>";
+      }
+    }
+
+    // 3️⃣ Load leaderboard
+    const leaderboardContainer = document.getElementById("leaderboardContainer");
+    if (leaderboardContainer) {
+      try {
+        const leaderboard = await getJson(`${BASE_URL}/api/customers/leaderboard`);
+        
+        if (Array.isArray(leaderboard) && leaderboard.length) {
+          leaderboardContainer.innerHTML = leaderboard
+            .map((u, i) => `
+              <div style="padding:8px; margin:5px 0; background:#f9f9f9; border-radius:5px;">
+                🏆 ${i + 1}. <strong>${u.name || "User"}</strong> — ${u.ecoPoints || 0} pts
+              </div>
+            `)
+            .join("");
+        } else {
+          leaderboardContainer.innerHTML = "<p>No leaderboard data yet.</p>";
+        }
+      } catch (err) {
+        console.error("Leaderboard error:", err);
+        leaderboardContainer.innerHTML = "<p>Error loading leaderboard.</p>";
+      }
+    }
+
+    // 4️⃣ Reward visibility
+    const redeemBtn = document.getElementById("redeemBtn");
+    if (redeemBtn && profile.ecoPoints >= 100) {
+      redeemBtn.style.display = "block";
+    }
+  } catch (err) {
+    console.error("Dashboard load error:", err);
+  }
+}
+
+/* === Redeem Button === */
+const redeemBtn = document.getElementById("redeemBtn");
+if (redeemBtn) {
+  redeemBtn.addEventListener("click", async () => {
+    const customerId = localStorage.getItem("customerId");
+    if (!customerId) return alert("Not logged in.");
+
+    try {
+      const res = await postJson(`${BASE_URL}/api/customers/redeem`, {
+        customerId
+      });
+      alert(res.message || "Redemption processed!");
+      loadDashboardData(); // refresh points
+    } catch (err) {
+      console.error("Redeem error:", err);
+      alert("Error redeeming cash.");
+    }
+  });
+}
+
+/* === Auto-load data when dashboard is open === */
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.getElementById("dashboardName") || 
+      document.getElementById("historyContainer") ||
+      document.getElementById("currentPoints")) {
+    loadDashboardData();
+  }
+});

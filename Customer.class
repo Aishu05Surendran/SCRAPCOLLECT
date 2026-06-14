@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eco Bin - Customer Dashboard</title>
+
+  <!-- CSS -->
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* 🌿 Global styling */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f8fdf9;
+      color: #2c3e50;
+      margin: 0;
+      padding: 0;
+    }
+
+    h2, h3 {
+      color: #145a32;
+    }
+
+    main.container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* 🌱 Welcome Section */
+    .welcome-section {
+      background: linear-gradient(135deg, #e8f8f5, #d4efdf);
+      border-radius: 16px;
+      padding: 30px 25px;
+      margin-bottom: 30px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.3s ease;
+    }
+
+    .welcome-section:hover {
+      transform: translateY(-3px);
+    }
+
+    .welcome-section h2 {
+      margin-bottom: 8px;
+      font-size: 1.8rem;
+    }
+
+    .welcome-section p {
+      margin: 8px 0;
+      color: #1e8449;
+      font-weight: 500;
+    }
+
+    /* 🌍 CTA Button */
+    .cta-button {
+      background: linear-gradient(90deg, #1b5e20, #27ae60);
+      color: white;
+      border: none;
+      padding: 14px 36px;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      transition: all 0.3s ease;
+    }
+
+    .cta-button:hover {
+      background: linear-gradient(90deg, #148f3e, #2ecc71);
+      transform: scale(1.05);
+    }
+
+    /* 📘 Instructions Section */
+    .instructions {
+      background: #ffffff;
+      border: 1px solid #e0e0e0;
+      border-radius: 14px;
+      padding: 25px 30px;
+      line-height: 1.7;
+      margin-bottom: 35px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .instructions h3 {
+      color: #0a7b30;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+      border-bottom: 2px solid #a9dfbf;
+      display: inline-block;
+      padding-bottom: 3px;
+    }
+
+    .instructions ol {
+      margin-left: 25px;
+      margin-top: 10px;
+    }
+
+    .instructions p {
+      margin-top: 10px;
+      font-weight: 500;
+      color: #2c3e50;
+    }
+
+    /* 📋 Section Cards */
+    section {
+      margin-bottom: 40px;
+      padding: 20px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    /* 🪙 Redeem Button */
+    #redeemBtn {
+      background: #0a7b30;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    #redeemBtn:hover {
+      background: #117a38;
+      transform: scale(1.03);
+    }
+
+    /* Leaderboard */
+    #leaderboardContainer {
+      margin-top: 15px;
+    }
+
+    .center-text {
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      main.container {
+        margin: 20px;
+      }
+      .cta-button {
+        width: 100%;
+        padding: 12px 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="container header-content">
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-recycle"></i></div>
+      <div class="logo-text">Eco Bin</div>
+    </div>
+    <nav>
+      <ul class="nav-links">
+        <li><a th:href="@{/customer/dashboard}">Dashboard</a></li>
+        <li><a th:href="@{/customer/submit-scrap}">Submit Scrap</a></li>
+        <li><a th:href="@{/customer/history}">History</a></li>
+        <li><a th:href="@{/customer/rewards}">Rewards</a></li>
+        <li><a href="@{/}" onclick="logout()">Logout</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Welcome Section -->
+  <section class="welcome-section">
+    <h2>Welcome, <span id="dashboardName">Customer</span> 👋</h2>
+    <p>Your Eco Points: <strong><span id="ecoPoints">0</span></strong></p>
+    <p>Thank you for being part of <strong>Eco Bin</strong> — making our planet cleaner, one scrap at a time. 🌍</p>
+    <button class="cta-button" onclick="window.location.href='/customer/submit-scrap'">
+      ♻️ Start Recycling Now
+    </button>
+  </section>
+
+  <!-- How it Works Section -->
+  <section class="instructions">
+    <h3>🌱 How Eco Bin Works</h3>
+    <ol>
+      <li><strong>Collect & Separate:</strong> Gather scrap like plastic, paper, metals, or electronics.</li>
+      <li><strong>Submit a Request:</strong> Click <em>“Submit Scrap”</em> or the button above to fill out pickup details.</li>
+      <li><strong>Pickup Scheduled:</strong> Our team confirms your time and location for collection.</li>
+      <li><strong>Earn Rewards:</strong> Get Eco Points for every kilogram of waste you recycle!</li>
+    </ol>
+
+    <h3>📞 Need Help?</h3>
+    <p>
+      Call: <strong>+91 98765 43210</strong> (9 AM – 6 PM)<br>
+      Email: <strong>support@ecobin.in</strong>
+    </p>
+  </section>
+
+  <!-- History Section -->
+  <section class="history-section">
+    <h3>Past Orders</h3>
+    <div id="historyContainer"></div>
+  </section>
+
+  <!-- Rewards Section -->
+  <section class="rewards-section">
+    <h3>Rewards</h3>
+    <p>Current Points: <span id="currentPoints">0</span></p>
+    <button id="redeemBtn" style="display:none;">Redeem Cash</button>
+  </section>
+
+  <!-- Leaderboard Section -->
+  <section class="leaderboard-section">
+    <h3>Leaderboard - Top Recyclers</h3>
+    <div id="leaderboardContainer"></div>
+  </section>
+
+</main>
+</body>
+</html>

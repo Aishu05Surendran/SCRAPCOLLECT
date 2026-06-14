@@ -1,0 +1,202 @@
+// collector.js — fetch collector dashboard, pending scraps, and history
+
+const BASE_URL = "http://localhost:8080";
+
+/* ===========================
+   Helper Functions
+   =========================== */
+async function getJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Request failed: " + res.status);
+  return res.json();
+}
+
+async function postJson(url, body) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body || {})
+  });
+  return res.json();
+}
+
+/* ===========================
+   Load Collector Dashboard
+   =========================== */
+async function loadCollectorDashboard() {
+  const collectorId = localStorage.getItem("collectorId");
+  if (!collectorId) {
+    window.location.href = "/collector-login";
+    return;
+  }
+
+  try {
+    const data = await getJson(`${BASE_URL}/api/collectors/${collectorId}/dashboard`);
+    document.getElementById("collectorName").textContent = data.collectorName || "Collector";
+
+    const totalPickupsEl = document.getElementById("totalPickups");
+    const ecoPointsEl = document.getElementById("ecoPoints");
+
+    if (totalPickupsEl) totalPickupsEl.textContent = data.totalPickups || 0;
+    if (ecoPointsEl) ecoPointsEl.textContent = data.ecoPoints || 0;
+  } catch (err) {
+    console.error("Load dashboard error:", err);
+  }
+}
+
+/* ===========================
+   Load Pending Scraps
+   =========================== */
+async function loadPendingScraps() {
+  const collectorId = localStorage.getItem("collectorId");
+  if (!collectorId) {
+    window.location.href = "/collector-login";
+    return;
+  }
+
+  const tbody = document.getElementById("pendingTable");
+  if (!tbody) return;
+
+  try {
+    const scraps = await getJson(`${BASE_URL}/api/scrap/pending`);
+
+    if (!scraps || scraps.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='7'>No pending scrap requests.</td></tr>";
+      return;
+    }
+
+    tbody.innerHTML = scraps.map(scrap => `
+      <tr>
+        <td>${scrap.id}</td>
+        <td>${scrap.customerName || 'N/A'}</td>
+        <td>${scrap.materialType}</td>
+        <td>${scrap.weight}</td>
+        <td>${scrap.status}</td>
+        <td>
+          ${
+            scrap.status === "PENDING"
+              ? `<button class="btn" onclick="acceptScrap(${scrap.id})">Accept</button>`
+              : scrap.status === "ACCEPTED"
+                ? `<button class="btn btn-success" onclick="completePickup(${scrap.id})">Mark as Complete</button>`
+                : `<span style="color: green;">${scrap.status}</span>`
+          }
+        </td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    console.error("Load pending error:", err);
+    tbody.innerHTML = "<tr><td colspan='7'>Error loading pending scraps.</td></tr>";
+  }
+}
+
+/* ===========================
+   Accept Scrap
+   =========================== */
+async function acceptScrap(scrapId) {
+  const collectorId = localStorage.getItem("collectorId");
+  if (!collectorId) {
+    alert("Please log in as collector to accept orders.");
+    return;
+  }
+
+  if (!confirm("Accept this scrap order?")) return;
+
+  try {
+    const data = await postJson(
+      `${BASE_URL}/api/scrap/accept/${scrapId}/collector/${collectorId}`,
+      {}
+    );
+
+    if (data && (data.success || data.id)) {
+      alert("✅ Scrap accepted successfully!");
+      loadPendingScraps();
+    } else {
+      alert(data.message || "Failed to accept scrap.");
+    }
+  } catch (err) {
+    console.error("Accept error:", err);
+    alert("Error accepting scrap.");
+  }
+}
+
+/* ===========================
+   Complete Pickup (Mark as Completed)
+   =========================== */
+async function completePickup(scrapId) {
+  const collectorId = localStorage.getItem("collectorId");
+  if (!collectorId) {
+    alert("Please log in as collector to complete pickups.");
+    return;
+  }
+
+  if (!confirm("Mark this pickup as completed?")) return;
+
+  try {
+    const res = await fetch(`${BASE_URL}/api/scrap/complete/${scrapId}/collector/${collectorId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" }
+    });
+
+    const data = await res.json();
+
+    if (res.ok && (data.success || data.id)) {
+      alert("✅ Pickup marked as complete!");
+      loadPendingScraps();
+      loadHistory();
+    } else {
+      alert("❌ Failed: " + (data.message || "Could not complete scrap."));
+    }
+  } catch (err) {
+    console.error("Error completing pickup:", err);
+    alert("Error completing pickup.");
+  }
+}
+
+/* ===========================
+   Load Collection History
+   =========================== */
+async function loadHistory() {
+  const collectorId = localStorage.getItem("collectorId");
+  if (!collectorId) {
+    window.location.href = "/collector-login";
+    return;
+  }
+
+  const tbody = document.querySelector("#historyTable tbody");
+  if (!tbody) return;
+
+  try {
+    const scraps = await getJson(`${BASE_URL}/api/scrap/collector/${collectorId}/assigned`);
+    const completedScraps = scraps.filter(s => s.status && s.status.toUpperCase() === "COMPLETED");
+
+    if (completedScraps.length === 0) {
+      tbody.innerHTML = "<tr><td colspan='5'>No completed collections yet.</td></tr>";
+      return;
+    }
+
+    tbody.innerHTML = completedScraps.map(scrap => `
+      <tr>
+        <td>${scrap.id}</td>
+        <td>${scrap.customerName || "N/A"}</td>
+        <td>${scrap.materialType}</td>
+        <td>${scrap.weight}</td>
+        <td><span style="color: green;">${scrap.status}</span></td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    console.error("Load history error:", err);
+    tbody.innerHTML = "<tr><td colspan='5'>Error loading history.</td></tr>";
+  }
+}
+
+/* ===========================
+   Auto-load based on page
+   =========================== */
+document.addEventListener("DOMContentLoaded", () => {
+  const collectorId = localStorage.getItem("collectorId");
+  console.log("Collector ID (from localStorage):", collectorId);
+
+  if (document.getElementById("collectorName")) loadCollectorDashboard();
+  if (document.getElementById("pendingTable")) loadPendingScraps();
+  if (document.querySelector("#historyTable")) loadHistory();
+});

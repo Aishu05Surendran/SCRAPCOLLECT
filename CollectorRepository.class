@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eco Bin - Order Success</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+  <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script th:src="@{/js/customer.js}" defer></script>
+</head>
+
+<body>
+<header>
+  <div class="container header-content">
+    <div class="logo">
+      <div class="logo-icon"><i class="fas fa-recycle"></i></div>
+      <div class="logo-text">Eco Bin</div>
+    </div>
+    <nav>
+      <ul class="nav-links">
+        <li><a th:href="@{/customer/dashboard}">Dashboard</a></li>
+        <li><a th:href="@{/customer/submit-scrap}">Submit Scrap</a></li>
+        <li><a th:href="@{/customer/history}">History</a></li>
+        <li><a th:href="@{/customer/rewards}">Rewards</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="container center-text" style="margin-top: 60px;">
+  <i class="fas fa-check-circle" style="font-size: 80px; color: green;"></i>
+  <h2>Scrap Submission Successful!</h2>
+  <p>Your scrap order has been placed successfully.</p>
+  <p>Our team will contact you soon for pickup.</p>
+
+  <div style="margin-top: 30px;">
+    <a th:href="@{/customer/dashboard}" class="btn btn-login">Back to Dashboard</a>
+    <a th:href="@{/customer/history}" class="btn btn-login" style="margin-left: 10px;">View History</a>
+  </div>
+</main>
+</body>
+</html>

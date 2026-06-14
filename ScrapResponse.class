@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rewards - Collector</title>
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="../js/collector.js" defer></script>
+</head>
+<body>
+<header>
+    <div class="container header-content">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-recycle"></i></div>
+            <div class="logo-text">Eco Bin</div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="/collector/dashboard">Dashboard</a></li>
+                <li><a href="/collector/pending-list">Pending Collections</a></li>
+                <li><a href="/collector/history">Collection History</a></li>
+                <li><a href="/collector/rewards" class="active">Rewards</a></li>
+                <li><a href="/collector-login">Logout</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<section class="container" style="padding:40px 0;">
+    <h2>Your Collection Points & Rewards</h2>
+    <p>Track your eco points and achievements from completed scrap collections.</p>
+    <div style="margin-top:20px;">
+        <h3>Total Points: <span id="ecoPoints">0</span></h3>
+    </div>
+</section>
+
+<footer>
+<div class="container">
+    <div class="footer-content">
+        <div class="footer-column">
+            <h3>Eco Bin</h3>
+            <p>Transforming waste management through technology.</p>
+        </div>
+        <div class="footer-column">
+            <h3>Quick Links</h3>
+            <a href="/collector/dashboard">Dashboard</a>
+            <a href="/collector/pending-list">Pending Collections</a>
+            <a href="/collector/history">Collection History</a>
+            <a href="/collector/rewards">Rewards</a>
+        </div>
+    </div>
+</div>
+</footer>
+
+<script>
+async function loadRewards() {
+    const collectorId = localStorage.getItem("collectorId");
+    if (!collectorId) return;
+    try {
+        const res = await fetch(`/api/collectors/${collectorId}/dashboard`);
+        const data = await res.json();
+        document.getElementById("ecoPoints").innerText = data.ecoPoints;
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+loadRewards();
+</script>
+</body>
+</html>
